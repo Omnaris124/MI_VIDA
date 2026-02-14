@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f3460">
+<title>MI VIDA ❤️</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:'Segoe UI', sans-serif;
+  background: radial-gradient(circle at top,#1a1a2e,#0f3460,#000);
+  transition:background 2s ease;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+.contenedor{
+  width:90%;
+  max-width:700px;
+  background:rgba(255,255,255,0.07);
+  backdrop-filter:blur(15px);
+  border-radius:25px;
+  padding:30px;
+  box-shadow:0 0 60px rgba(255,0,120,0.4);
+  text-align:center;
+  z-index:2;
+}
+
+h1{letter-spacing:3px;text-shadow:0 0 20px #ff2e63;}
+#fecha{ font-size:18px; opacity:0.8; }
+#hora{ font-size:30px; margin:10px 0 20px 0; font-weight:bold; }
+
+#lista{
+  max-height:300px;
+  overflow-y:auto;
+  scrollbar-width:none;
+}
+#lista::-webkit-scrollbar{ display:none; }
+
+.mensaje{
+  margin:6px 0;
+  font-size:20px;
+  animation:fade 0.8s forwards;
+}
+@keyframes fade{ from{opacity:0;} to{opacity:1;} }
+
+.corazonGrande{
+  font-size:70px;
+  margin:20px 0;
+  animation:latido 1s infinite;
+}
+@keyframes latido{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.3);}
+  100%{transform:scale(1);}
+}
+
+.fondo-corazon{
+  position:fixed;
+  font-size:20px;
+  animation:flotar linear infinite;
+  pointer-events:none;
+}
+@keyframes flotar{
+  from{ transform:translateY(100vh); opacity:1; }
+  to{ transform:translateY(-10vh); opacity:0; }
+}
+
+.explosion{
+  position:fixed;
+  font-size:35px;
+  pointer-events:none;
+  animation:explosion 3s ease-out forwards;
+}
+@keyframes explosion{
+  0%{transform:translate(0,0) scale(1); opacity:1;}
+  100%{transform:translate(var(--x),var(--y)) scale(0.3); opacity:0;}
+}
+
+.boton{
+  margin-top:15px;
+  padding:8px 18px;
+  border:none;
+  border-radius:20px;
+  background:#ff2e63;
+  color:white;
+  font-size:14px;
+  cursor:pointer;
+  box-shadow:0 0 15px #ff2e63;
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+  <h1>TE AMO MI PRINCESA La_avalos_12</h1>
+  <div id="fecha"></div>
+  <div id="hora"></div>
+  <div id="lista"></div>
+  <button class="boton" onclick="activarAudio()">Cambiar / Activar música ❤️</button>
+</div>
+
+<audio id="musica"></audio>
+
+<script>
+
+const canciones=[
+  "cancion.mp3",
+  "cancion1.mp3",
+  "cancion2.mp3",
+  "cancion3.mp3",
+  "cancion4.mp3",
+  "cancion5.mp3",
+  "cancion6.mp3"
+];
+
+let cancionesRestantes=[...canciones];
+const audio=document.getElementById("musica");
+
+
+const fondos=[
+"radial-gradient(circle at top,#ff2e63,#000)",
+"radial-gradient(circle at top,#7209b7,#000)",
+"radial-gradient(circle at top,#560bad,#000)",
+"radial-gradient(circle at top,#f72585,#000)",
+"radial-gradient(circle at top,#ff1744,#000)",
+"radial-gradient(circle at top,#ff0080,#000)",
+"radial-gradient(circle at top,#00b4d8,#000)",
+"radial-gradient(circle at top,#06d6a0,#000)",
+"radial-gradient(circle at top,#ffd166,#000)",
+"radial-gradient(circle at top,#8338ec,#000)"
+];
+
+const coloresExplosion=[
+"#ff2e63","#ff1744","#f72585","#ff6b81",
+"#ff99cc","#ffffff","#000000",
+"#ff0080","#ff3cac","#ffb3c1"
+];
+
+function elegirCancionAleatoria(){
+  if(cancionesRestantes.length===0){
+    cancionesRestantes=[...canciones];
+  }
+  const index=Math.floor(Math.random()*cancionesRestantes.length);
+  const nueva=cancionesRestantes[index];
+  cancionesRestantes.splice(index,1);
+  audio.src=nueva;
+
+  const fondoRandom=fondos[Math.floor(Math.random()*fondos.length)];
+  document.body.style.background=fondoRandom;
+}
+
+function cambiarCancionConTransicion(){
+  return new Promise(resolve=>{
+    let fadeOut=setInterval(()=>{
+      if(audio.volume>0.05){
+        audio.volume-=0.05;
+      }else{
+        clearInterval(fadeOut);
+        elegirCancionAleatoria();
+        audio.load();
+        audio.play();
+        explosionMulticolor();
+        let fadeIn=setInterval(()=>{
+          if(audio.volume<0.95){
+            audio.volume+=0.05;
+          }else{
+            audio.volume=1;
+            clearInterval(fadeIn);
+            resolve();
+          }
+        },100);
+      }
+    },100);
+  });
+}
+
+async function activarAudio(){
+  if(!audio.paused){
+    await cambiarCancionConTransicion();
+  }else{
+    elegirCancionAleatoria();
+    audio.volume=1;
+    audio.load();
+    audio.play();
+    explosionMulticolor();
+  }
+}
+
+
+function explosionMulticolor(){
+for(let i=0;i<400;i++){
+const corazon=document.createElement("div");
+corazon.classList.add("explosion");
+corazon.innerHTML="❤️";
+
+
+const colorRandom=coloresExplosion[Math.floor(Math.random()*coloresExplosion.length)];
+corazon.style.color=colorRandom;
+
+corazon.style.left="50%";
+corazon.style.top="50%";
+
+const x=(Math.random()*2500-1250)+"px";
+const y=(Math.random()*2500-1250)+"px";
+
+corazon.style.setProperty('--x',x);
+corazon.style.setProperty('--y',y);
+
+document.body.appendChild(corazon);
+setTimeout(()=>corazon.remove(),3000);
+}
+}
+
+const idiomas = [
+"Te amo","I love you","Je t’aime","Ti amo","Eu te amo","Ich liebe dich",
+"Я тебя люблю","Я тебе кохаю","Kocham cię","Miluji tě","Szeretlek",
+"Te iubesc","Ik hou van jou","Jag älskar dig","Jeg elsker deg",
+"Rakastan sinua","Σ’ αγαπώ","Seni seviyorum","أحبك","אני אוהב אותך",
+"دوستت دارم","मैं तुमसे प्यार करता हूँ","আমি তোমাকে ভালোবাসি",
+"ฉันรักคุณ","Anh yêu em","Aku cinta kamu","Mahal kita",
+"愛してる","사랑해","我爱你","Би чамд хайртай",
+"Nakupenda","Ngiyakuthanda","Ek het jou lief","Të dua","Volim te",
+"Mi amas vin","Aloha wau iā ʻoe","Ina son ku","Mo ni fe re",
+"Ke a go rata","Ndiyakuthanda","Ndinokuda","Ndagukunda",
+"Ngiyakuthanda kakhulu","Te sakam","Wo ai ni","Ngo oi nei",
+"S’agapo","Kimi o ai shiteru","Main tumse pyar karta hoon",
+"Obicham te","Ya tebya lyublyu","Mi stima bo","Te dua shumë",
+"Volim te puno","Te quiero","Je t'adore","Te voglio bene",
+"Aku tresna","Mina armastan sind","Es mīlu tevi",
+"Aš tave myliu","Ljubim te","Oblubujem ťa",
+"Jeg er glad i deg","Ik zie je graag",
+"Mi te amo","Ta gra agam ort","Te dua fort",
+"Main tumse mohabbat karta hoon",
+"Ngiyakuthanda njalo","Kocham Ciebie",
+"Saranghae yo","Watashi wa anata o aishiteimasu"
+];
+let indice=0;
+let ultimoMinuto=-1;
+
+function actualizar(){
+  const ahora=new Date();
+  const dias=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+  const meses=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+  document.getElementById("fecha").innerText=
+  `${dias[ahora.getDay()]}, ${ahora.getDate()} de ${meses[ahora.getMonth()]} de ${ahora.getFullYear()}`;
+
+  let horas=ahora.getHours();
+  const minutos=ahora.getMinutes();
+  const segundos=ahora.getSeconds();
+  const ampm=horas>=12?"PM":"AM";
+  horas=horas%12||12;
+
+  document.getElementById("hora").innerText=
+  `${horas}:${minutos.toString().padStart(2,'0')}:${segundos.toString().padStart(2,'0')} ${ampm}`;
+
+  const mensaje=document.createElement("div");
+  mensaje.classList.add("mensaje");
+  mensaje.innerHTML=`❤️ ${idiomas[indice]} ❤️`;
+
+  const lista=document.getElementById("lista");
+  lista.appendChild(mensaje);
+  lista.scrollTop=lista.scrollHeight;
+
+  indice++;
+  if(indice>=idiomas.length){
+    indice=0;
+    explosionColor();
+  }
+
+  if(lista.children.length>120){
+    lista.removeChild(lista.firstChild);
+  }
+
+  if(minutos!==ultimoMinuto){
+    ultimoMinuto=minutos;
+    const corazon=document.createElement("div");
+    corazon.classList.add("corazonGrande");
+    corazon.innerHTML="❤️";
+    lista.appendChild(corazon);
+  }
+}
+
+setInterval(actualizar,1000);
+
+
+setInterval(()=>{
+  const c=document.createElement("div");
+  c.classList.add("fondo-corazon");
+  c.innerHTML="❤️";
+  c.style.left=Math.random()*100+"vw";
+  c.style.fontSize=(Math.random()*20+10)+"px";
+  c.style.color=`hsl(${Math.random()*360},100%,70%)`;
+  c.style.animationDuration=(Math.random()*6+4)+"s";
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(),10000);
+},600);
+
+</script>
+</body>
+</html>
